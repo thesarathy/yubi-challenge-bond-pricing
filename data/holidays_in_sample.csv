@@ -1,0 +1,18 @@
+# Sample settlement-holiday list (fixed-date Indian national holidays only).
+# Replace with the official exchange / RBI holiday calendar in production.
+date
+2026-01-26
+2026-05-01
+2026-08-15
+2026-10-02
+2026-12-25
+2027-01-26
+2027-05-01
+2027-08-15
+2027-10-02
+2027-12-25
+2028-01-26
+2028-05-01
+2028-08-15
+2028-10-02
+2028-12-25

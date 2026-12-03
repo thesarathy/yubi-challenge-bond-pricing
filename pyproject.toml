@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bondengine"
+version = "1.0.0"
+description = "Deterministic, high-throughput fixed-rate bond pricing engine"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Sarathy S P" }]
+# Exact pins; the hash-locked install set lives in requirements.lock
+dependencies = ["numpy==2.5.3"]
+
+[project.optional-dependencies]
+test = ["pytest==9.1.1", "hypothesis==6.155.7"]
+
+[project.scripts]
+bondengine = "bondengine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
