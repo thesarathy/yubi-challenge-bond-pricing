@@ -16,7 +16,7 @@ Turn a term sheet and a market quote into price, yield and risk, reproducibly (s
 **Trade-off:** conventions live once, in exact `Decimal`. Only discounting is ported to vectorised NumPy (~300× faster), and that port is parity-tested.
 
 ### 3. User Interface
-CLI (`run`, `price`, `bench`, `generate`) with CSV in and CSV/JSON out, which suits batch pipelines.
+CLI (`run`, `price`, `bench`, `generate`) with CSV in and CSV/JSON out.
 
 ### 4. System Architecture & Technical Approach
 **Formulation:** `Dirty = Σ CFₖ·v^(t₀+k)`, `v = 1/(1+y/f)`, where t₀ counts notional coupon periods to the next coupon (handles short and long stubs; matches Excel `PRICE`/`YIELD`). "Price elasticity" is read as yield sensitivity: modified duration, convexity, DV01 and `(dP/P)/(dy/y) = −D·y`.
@@ -26,7 +26,7 @@ CLI (`run`, `price`, `bench`, `generate`) with CSV in and CSV/JSON out, which su
 **Data structures:** frozen, hashable dataclasses with an LRU cache of cash-flow layouts per (bond, settlement). Batches use dense column-major matrices, so each column is contiguous and each discount factor is one multiply.
 
 ### 5. Invariants, Concurrency & Edge Conditions
-113 tests; Hypothesis generates random bonds across all conventions. Each test enforces an invariant:
+113 tests; Hypothesis generates random bonds across all conventions. Invariants enforced:
 - yield → price → yield within 1e-15
 - dirty = clean + accrued; 0 ≤ accrued ≤ current coupon
 - price strictly decreasing and convex in yield
