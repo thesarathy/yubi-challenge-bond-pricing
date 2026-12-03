@@ -1,8 +1,8 @@
-**Submission Header:** Problem 1 – High-Precision Bond Pricing Engine
-**Candidate Name:** Sarathy S P
-**Institution & Roll Identifier:** VIT | 23BCE7416
-**GitHub Repository Link:** https://github.com/thesarathy/bond-pricing
-**Target Commit Hash:** `<fill in the SHA of the final commit>`
+- **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine
+- **Candidate Name:** Sarathy S P
+- **Institution & Roll Identifier:** VIT-AP University | 23BCE7416
+- **GitHub Repository Link:** https://github.com/thesarathy/bond-pricing
+- **Target Commit Hash:** `687e3b6` (code freeze; later commits change only this file)
 
 ### 1. Problem Definition
 Turn a term sheet and a market quote into price, yield and risk, reproducibly (same input gives the same bits on any machine) and fast enough for a full book. The hard part is conventions: day counts, stubs, month-end rolls and holidays decide the cash flows, and a one-day error is a pricing error.
