@@ -14,7 +14,7 @@ Use this to prepare for the live review. Read it once, then work through
 > **throughput layer** is a vectorised NumPy port of just the discounting
 > maths. It prices about 2 million bonds a second and is parity-tested
 > against the exact layer to about 1e-12. Bad input rows are quarantined,
-> never fatal. 112 tests, most of them property-based, prove the invariants:
+> never fatal. 113 tests, most of them property-based, prove the invariants:
 > price⇄yield round trip, dirty = clean + accrued, monotone and convex price,
 > greeks equal to finite differences, and bit-identical output however you
 > chunk or parallelise the batch."
@@ -126,6 +126,16 @@ All pricing functions are pure: no shared mutable state, and frozen
 dataclasses. `price_batch(workers=N)` uses a process pool over chunks.
 Processes rather than threads because the Python parts hold the GIL. The
 output is bit-identical to a single process, which a test checks.
+
+**Q: Did testing find anything surprising?**
+Yes. The 2,000-case soak run found that 30/360 Bond Basis counts 30-Mar →
+31-Mar as **0 days**. If you settle on the 30th and the only remaining cash
+flow is on the 31st, the time to that payment is 0, so the price doesn't
+depend on yield at all. The yield is mathematically undefined, and the solver
+would have divided by zero. It now raises a clear `SolverError` in both
+engines, and `test_thirty_360_zero_time_quirk_is_handled` pins the
+behaviour. This is a good story to tell: it shows why property-based testing
+beats hand-picked examples.
 
 ---
 

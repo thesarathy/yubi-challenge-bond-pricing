@@ -7,14 +7,14 @@ from decimal import Decimal as D
 
 import numpy as np
 import pytest
-from hypothesis import given
+from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from bondengine.batch import COLUMNS, PricingRequest, QuoteType, price_batch
 from bondengine.daycount import DayCount
 from bondengine.datagen import random_requests
 from bondengine.instrument import FixedRateBond
-from bondengine.pricing import price_from_yield, yield_from_price
+from bondengine.pricing import build_layout, price_from_yield, yield_from_price
 
 from .conftest import bond_and_settlement, yields
 
@@ -52,6 +52,7 @@ def test_parity_property(bs, y):
 @given(bond_and_settlement(), yields)
 def test_batch_price_yield_roundtrip(bs, y):
     bond, settle = bs
+    assume(build_layout(bond, settle).times[-1] > 0)  # yield undefined otherwise
     priced = price_batch([PricingRequest(bond, settle, QuoteType.YIELD, y)])
     dirty = D(str(float(priced.values["dirty_price"][0])))
     back = price_batch([PricingRequest(bond, settle, QuoteType.DIRTY_PRICE, dirty)])

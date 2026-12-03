@@ -17,7 +17,7 @@ exits non-zero if any invariant or parity check fails.
 | Command | What it does |
 |---|---|
 | `make run` | Docker build + end-to-end run on `data/sample_bonds.csv` |
-| `make test` | Full automated suite (112 tests) inside the container |
+| `make test` | Full automated suite (113 tests) inside the container |
 | `make local` / `make local-test` | Same without Docker (Python ≥ 3.11, `pip install --no-deps --require-hashes -r requirements.lock`) |
 | `make soak` | Property tests with 2,000 generated cases per invariant |
 | `make bench` | Benchmarks on 100,000 synthetic bonds |
@@ -105,7 +105,7 @@ eom, stub`.
 
 ```
 src/bondengine/   daycount · calendars · schedule · instrument · pricing · batch · curve · io · datagen · bench · cli
-tests/            112 tests: unit, published reference values, edge cases, Hypothesis property/invariant tests
+tests/            113 tests: unit, published reference values, edge cases, Hypothesis property/invariant tests
 data/             sample_bonds.csv · holidays_in_sample.csv · zero_curve_inr.csv
 scripts/          make_sample_data.py (regenerates the sample deterministically)
 docs/DEFENSE.md   design rationale and likely review questions

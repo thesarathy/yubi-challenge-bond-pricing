@@ -167,6 +167,10 @@ def solve_yield(layout: CashFlowLayout, target_dirty: Decimal) -> tuple[Decimal,
     """
     if not target_dirty.is_finite() or target_dirty <= 0:
         raise SolverError(f"{layout.bond_id}: dirty price must be > 0, got {target_dirty}")
+    if layout.times[-1] == 0:
+        # e.g. 30/360 counts 30-Mar -> 31-Mar as 0 days: PV no longer depends on y.
+        raise SolverError(f"{layout.bond_id}: yield undefined -- all remaining cash flows are at "
+                          "time 0 under the day-count convention")
     f = Decimal(layout.frequency)
     lo = YIELD_FLOOR
     hi = ONE
@@ -195,8 +199,7 @@ def solve_yield(layout: CashFlowLayout, target_dirty: Decimal) -> tuple[Decimal,
             lo = y  # price too high -> yield must rise
         else:
             hi = y
-        step = diff / dpv
-        y_new = y - step
+        y_new = y - diff / dpv if dpv != 0 else (lo + hi) / 2
         if not lo < y_new < hi:
             y_new = (lo + hi) / 2
         if abs(y_new - y) <= SOLVER_TOL or hi - lo <= SOLVER_TOL:

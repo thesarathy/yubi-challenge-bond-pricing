@@ -164,6 +164,8 @@ def solve_yields(p: Packed, target: np.ndarray) -> tuple[np.ndarray, np.ndarray,
     lo = np.full(m, float(YIELD_FLOOR))
     hi = np.ones(m)
     failed = ~(target > 0) | ~np.isfinite(target)
+    # Yield is undefined when every remaining flow is at time 0 (30/360 30th->31st).
+    failed |= p.times[np.arange(m), np.maximum(p.count - 1, 0)] == 0
 
     pv_lo = pv_kernel(p.amounts, p.times, p.freq, lo)[0]
     failed |= pv_lo < target

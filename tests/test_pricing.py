@@ -144,6 +144,7 @@ def test_yield_below_minus_frequency_rejected():
 @given(bond_and_settlement(), yields)
 def test_roundtrip_yield_price_yield(bs, y):
     bond, settle = bs
+    assume(build_layout(bond, settle).times[-1] > 0)  # else yield is undefined (tested below)
     r = price_from_yield(bond, settle, y)
     back = yield_from_price(bond, settle, r.clean_price)
     assert abs(back.ytm - y) < D("1e-15")
@@ -196,7 +197,9 @@ def test_duration_bounded_by_time_to_maturity(bs, y):
     bond, settle = bs
     r = price_from_yield(bond, settle, y)
     lay = build_layout(bond, settle)
-    assert 0 < r.macaulay_duration <= lay.years[-1] + D("1e-25")
+    assert 0 <= r.macaulay_duration <= lay.years[-1] + D("1e-25")
+    if lay.times[-1] > 0:
+        assert r.macaulay_duration > 0
 
 
 @given(bond_and_settlement(), yields)
@@ -262,3 +265,20 @@ def test_every_day_of_a_coupon_period_round_trips():
         r = price_from_yield(b, d, "0.066")
         assert abs(yield_from_price(b, d, r.clean_price).ytm - D("0.066")) < D("1e-15")
         d += timedelta(days=1)
+
+
+def test_thirty_360_zero_time_quirk_is_handled():
+    """30/360 counts 30-Mar -> 31-Mar as 0 days.  Settling on the 30th, the only
+    remaining flow is at time 0: price is well defined (no discounting) but the
+    yield is not, and the solver must say so instead of dividing by zero.
+    Found by the 2,000-example soak run."""
+    b = gsec(cpn="0", freq=1, issue=date(2000, 3, 14), maturity=date(2001, 3, 31))
+    settle = date(2001, 3, 30)
+    assert build_layout(b, settle).times == (0,)
+    r = price_from_yield(b, settle, "0.07")
+    assert r.dirty_price == 100 and r.macaulay_duration == 0
+    with pytest.raises(SolverError, match="undefined"):
+        yield_from_price(b, settle, "100")
+    from bondengine.batch import PricingRequest, QuoteType, price_batch
+    res = price_batch([PricingRequest(b, settle, QuoteType.CLEAN_PRICE, D(100))])
+    assert res.errors[0] is not None

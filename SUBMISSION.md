@@ -26,7 +26,7 @@ CLI (`run`, `price`, `bench`, `generate`) with CSV in and CSV/JSON out, which su
 **Data structures:** frozen, hashable dataclasses with an LRU cache of cash-flow layouts per (bond, settlement). Batches use dense column-major matrices, so each column is contiguous and each discount factor is one multiply.
 
 ### 5. Invariants, Concurrency & Edge Conditions
-112 tests; Hypothesis generates random bonds across all conventions. Each test enforces an invariant:
+113 tests; Hypothesis generates random bonds across all conventions. Each test enforces an invariant:
 - yield → price → yield within 1e-15
 - dirty = clean + accrued; 0 ≤ accrued ≤ current coupon
 - price strictly decreasing and convex in yield
@@ -35,7 +35,7 @@ CLI (`run`, `price`, `bench`, `generate`) with CSV in and CSV/JSON out, which su
 - **bit-identical** batch output for any chunk size, row order, worker count or subset (fixed-order accumulation, frozen converged rows)
 - batch vs exact engine ≤1e-9 per 100
 
-**Edge cases:** settlement on a coupon, issue or last day; leap-day/month-end maturities; long stubs; zero coupons; negative yields; non-par redemption; impossible prices (error, no hang); malformed CSV; 5,000-bond stress test.
+**Edge cases:** settlement on a coupon, issue or last day; leap-day/month-end maturities; long stubs; zero coupons; negative yields; non-par redemption; impossible prices (error, no hang); malformed CSV; 5,000-bond stress test. A 2,000-case soak found a 30/360 quirk (30th→31st = 0 days leaves yield undefined); it now raises a clear error.
 
 ### 6. Empirical Benchmarks
 Docker, Python 3.13.1, NumPy 2.5.3, shared 4-vCPU x86_64 VM; 20,000 seeded bonds (≤80 flows), best of 5.
